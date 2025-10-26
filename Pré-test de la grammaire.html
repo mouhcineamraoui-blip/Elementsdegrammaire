@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pré-test sur la grammaire française</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .question {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .question h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .options {
+            margin-left: 20px;
+        }
+        .option {
+            margin-bottom: 10px;
+        }
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #score {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        .correct {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .show-answers .correct-option {
+            background-color: #d4edda;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .question-counter {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pré-test sur la grammaire française</h1>
+    <div class="question-counter">50 questions</div>
+    
+    <div id="quiz-container">
+        <!-- Les questions seront insérées ici par JavaScript -->
+    </div>
+    
+    <div class="controls">
+        <button id="validate-btn">Valider</button>
+        <button id="reset-btn">Réinitialiser</button>
+        <button id="show-answers-btn">Afficher les réponses</button>
+    </div>
+    
+    <div id="score"></div>
+
+    <script>
+        // Données du QCM
+        const quizData = [
+            {
+                question: "Identifiez la nature du mot \"beaucoup\" dans \"Il travaille beaucoup\".",
+                options: [
+                    { text: "Adverbe", correct: true },
+                    { text: "Nom", correct: false },
+                    { text: "Pronom", correct: false },
+                    { text: "Adjectif", correct: false }
+                ]
+            },
+            {
+                question: "Dans \"Ma sœur qui étudie en médecine est brillante\", quelle est la nature de la proposition \"qui étudie en médecine\" ?",
+                options: [
+                    { text: "Proposition principale", correct: false },
+                    { text: "Proposition subordonnée relative", correct: true },
+                    { text: "Proposition indépendante", correct: false },
+                    { text: "Proposition circonstancielle", correct: false }
+                ]
+            },
+            {
+                question: "Analysez la fonction de \"Paris\" dans \"Paris est une ville magnifique\".",
+                options: [
+                    { text: "Complément d'objet direct", correct: false },
+                    { text: "Sujet", correct: true },
+                    { text: "Attribut", correct: false },
+                    { text: "Complément circonstanciel", correct: false }
+                ]
+            },
+            {
+                question: "Quel est le temps du verbe dans \"Nous aurions terminé ce projet si nous avions eu plus de temps\" ?",
+                options: [
+                    { text: "Plus-que-parfait", correct: false },
+                    { text: "Conditionnel passé", correct: true },
+                    { text: "Futur antérieur", correct: false },
+                    { text: "Conditionnel présent", correct: false }
+                ]
+            },
+            {
+                question: "Quel type de COMPLÉMENT CIRCONSTANCIEL est dans : Demain, elle viendra. ?",
+                options: [
+                    { text: "Temps", correct: true },
+                    { text: "Lieu", correct: false },
+                    { text: "Manier", correct: false },
+                    { text: "Cause", correct: false }
+                ]
+            },
+            {
+                question: "Quelle phrase contient un COMPLÉMENT CIRCONSTANCIEL de but ?",
+                options: [
+                    { text: "Il marche lentement.", correct: false },
+                    { text: "Il étudie pour réussir.", correct: true },
+                    { text: "Il dort dans sa chambre.", correct: false },
+                    { text: "Je pars maintenant", correct: false }
+                ]
+            },
+            {
+                question: "Quelle phrase contient un adjectif épithète attaché ?",
+                options: [
+                    { text: "Triste, elle pleure.", correct: false },
+                    { text: "Une robe bleue brille.", correct: true },
+                    { text: "Fatigué, il dort.", correct: false },
+                    { text: "Il est revenu satisfait", correct: false }
+                ]
+            },
+            {
+                question: "Identifiez l'épithète détachée : Calme, le chien dort sur le tapis.",
+                options: [
+                    { text: "Calme", correct: true },
+                    { text: "Sur le tapis", correct: false },
+                    { text: "Dort", correct: false },
+                    { text: "Le chien", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez le pronom complément correct : Je _______ ai donné un livre.",
+                options: [
+                    { text: "Lui", correct: true },
+                    { text: "Le", correct: false },
+                    { text: "La", correct: false },
+                    { text: "L'", correct: false }
+                ]
+            },
+            {
+                question: "Accordez : Tout ce qui _______ (briller) n'est pas d'or.",
+                options: [
+                    { text: "Brille", correct: true },
+                    { text: "Brillent", correct: false },
+                    { text: "Brillait", correct: false },
+                    { text: "Est brillant", correct: false }
+                ]
+            },
+            {
+                question: "Complétez : Peu de gens _______ (comprendre) cette règle complexe.",
+                options: [
+                    { text: "Comprend", correct: false },
+                    { text: "Comprennent", correct: true },
+                    { text: "Comprenait", correct: false },
+                    { text: "Comprendent", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez : Les idées qu'elle _______ (proposer) sont innovantes.",
+                options: [
+                    { text: "A proposé", correct: false },
+                    { text: "A proposées", correct: true },
+                    { text: "Ont proposé", correct: false },
+                    { text: "A proposés", correct: false }
+                ]
+            },
+            {
+                question: "Quelle est la bonne forme ?",
+                options: [
+                    { text: "Les efforts fournis par les élèves ont été récompensé.", correct: false },
+                    { text: "Les efforts fourni par les élèves ont été récompensés.", correct: false },
+                    { text: "Les efforts fournis par les élèves ont étaient récompensés", correct: false },
+                    { text: "Les efforts fournis par les élèves ont été récompensés.", correct: true }
+                ]
+            },
+            {
+                question: "Choisissez : Si nous _______ (savoir) cela plus tôt, nous aurions agi différemment.",
+                options: [
+                    { text: "Savions", correct: false },
+                    { text: "Avions su", correct: true },
+                    { text: "Sachions", correct: false },
+                    { text: "Saurions", correct: false }
+                ]
+            },
+            {
+                question: "Quelle phrase est correcte ?",
+                options: [
+                    { text: "Je doute qu'il vienne demain.", correct: true },
+                    { text: "Je doute qu'il viendra demain", correct: false },
+                    { text: "Je doute qu'il vient demain.", correct: false },
+                    { text: "Je doute qu'il soit venu demain.", correct: false }
+                ]
+            },
+            {
+                question: "Conjuguez au conditionnel passé : Ils _______ (venir) si on les avait invités.",
+                options: [
+                    { text: "Seraient venus", correct: true },
+                    { text: "Avaient venus", correct: false },
+                    { text: "Seront venus", correct: false },
+                    { text: "Seraient venu", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez : Quand tu _______ (arriver), appelle-moi.",
+                options: [
+                    { text: "Arriveras", correct: true },
+                    { text: "Arrives", correct: false },
+                    { text: "Auras arrivé", correct: false },
+                    { text: "Seras arrivé", correct: false }
+                ]
+            },
+            {
+                question: "Identifiez le COMPLÉMENT CIRCONSTANCIEL dans : Quoiqu'il soit tard, il lit encore son roman préféré",
+                options: [
+                    { text: "Quoiqu'il soit tard", correct: true },
+                    { text: "il travaille", correct: false },
+                    { text: "Encore", correct: false },
+                    { text: "roman", correct: false }
+                ]
+            },
+            {
+                question: "Quel type de COMPLÉMENT CIRCONSTANCIEL est malgré sa fatigue dans : Malgré sa fatigue, elle continue. ?",
+                options: [
+                    { text: "Concession", correct: true },
+                    { text: "Cause", correct: false },
+                    { text: "Manier", correct: false },
+                    { text: "Opposition", correct: false }
+                ]
+            },
+            {
+                question: "Analysez : Sans hésiter, elle répondit. Quel est le type de COMPLÉMENT CIRCONSTANCIEL ?",
+                options: [
+                    { text: "Moyen", correct: false },
+                    { text: "But", correct: false },
+                    { text: "Temps", correct: false },
+                    { text: "Manier", correct: true }
+                ]
+            },
+            {
+                question: "Quelle phrase contient un CC de cause ?",
+                options: [
+                    { text: "Grâce à son aide, j'ai fini.", correct: true },
+                    { text: "Pour apprendre, il lit.", correct: false },
+                    { text: "Dans la forêt, il marche.", correct: false },
+                    { text: "Fatigué, il rentre chez lui", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez le type de déterminant dans : Mon frère arrive demain.",
+                options: [
+                    { text: "déterminant indéfini", correct: false },
+                    { text: "Possessif", correct: true },
+                    { text: "Numéral cardinal", correct: false },
+                    { text: "Quantitatif indéfini", correct: false }
+                ]
+            },
+            {
+                question: "Quelle phrase contient un déterminant indéfini ?",
+                options: [
+                    { text: "La maison est grande.", correct: false },
+                    { text: "Quelques amis viendront ce soir.", correct: true },
+                    { text: "Cet homme parle fort.", correct: false },
+                    { text: "Nos amis sont ici", correct: false }
+                ]
+            },
+            {
+                question: "Quel est le type de déterminant dans : Trois chats dorment. ?",
+                options: [
+                    { text: "Numéral cardinal", correct: true },
+                    { text: "déterminant défini", correct: false },
+                    { text: "Indéfini", correct: false },
+                    { text: "Numéral ordinal", correct: false }
+                ]
+            },
+            {
+                question: "Quelle est la nature de « quel » dans : Quel jour viendras-tu ?",
+                options: [
+                    { text: "Pronom relatif", correct: false },
+                    { text: "Adverbe interrogatif", correct: false },
+                    { text: "Pronom interrogatif", correct: false },
+                    { text: "Déterminant interrogatif", correct: true }
+                ]
+            },
+            {
+                question: "Quelle est la fonction de nous dans : Nous partons demain. ?",
+                options: [
+                    { text: "Sujet", correct: true },
+                    { text: "Complément d'objet indirect", correct: false },
+                    { text: "Attribut", correct: false },
+                    { text: "Complément circonstanciel", correct: false }
+                ]
+            },
+            {
+                question: "Quelle phrase contient un complément d'objet direct ?",
+                options: [
+                    { text: "Il dort profondément.", correct: false },
+                    { text: "Il y tient beaucoup", correct: false },
+                    { text: "Nous marchons vite.", correct: false },
+                    { text: "Elle voit le soleil.", correct: true }
+                ]
+            },
+            {
+                question: "Quelle est la fonction de fatigué dans : Il semble fatigué. ?",
+                options: [
+                    { text: "Attribut du sujet", correct: true },
+                    { text: "Complément d'objet direct", correct: false },
+                    { text: "Complément de verbe", correct: false },
+                    { text: "Complément circonstanciel de manière", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez la fonction de intelligent dans : Je le trouve intelligent.",
+                options: [
+                    { text: "Attribut du sujet", correct: false },
+                    { text: "Complément circonstanciel", correct: false },
+                    { text: "Attribut de l'objet", correct: true },
+                    { text: "Complément de phrase", correct: false }
+                ]
+            },
+            {
+                question: "Identifiez le complément du nom dans : Un bouquet de roses parfume la pièce.",
+                options: [
+                    { text: "Un bouquet", correct: false },
+                    { text: "parfume", correct: false },
+                    { text: "de roses", correct: true },
+                    { text: "La pièce", correct: false }
+                ]
+            },
+            {
+                question: "Quelle est la fonction de professeur dans : Marie, professeur, explique bien. ?",
+                options: [
+                    { text: "Sujet", correct: false },
+                    { text: "Complément de nom", correct: false },
+                    { text: "Attribut", correct: false },
+                    { text: "Apposition", correct: true }
+                ]
+            },
+            {
+                question: "Quelle est la fonction de « en retard » dans : Il arrive en retard. ?",
+                options: [
+                    { text: "Attribut du sujet", correct: false },
+                    { text: "épithète", correct: false },
+                    { text: "Complément du verbe", correct: false },
+                    { text: "Complément circonstanciel de manière", correct: true }
+                ]
+            },
+            {
+                question: "\"Elle s'est _______ dans la recherche.\"",
+                options: [
+                    { text: "investi", correct: false },
+                    { text: "investie", correct: true },
+                    { text: "investis", correct: false },
+                    { text: "investies", correct: false }
+                ]
+            },
+            {
+                question: "Quelle est la voix de cette phrase ? \"Le livre a été écrit par Victor Hugo.\"",
+                options: [
+                    { text: "Voix active", correct: false },
+                    { text: "Voix passive", correct: true },
+                    { text: "Voix pronominale", correct: false },
+                    { text: "Voix indirecte", correct: false }
+                ]
+            },
+            {
+                question: "Quel type de phrase est-ce ? \"Comme ce paysage est magnifique !\"",
+                options: [
+                    { text: "Injonctive", correct: false },
+                    { text: "Déclarative", correct: false },
+                    { text: "exclamative", correct: true },
+                    { text: "Interrogative", correct: false }
+                ]
+            },
+            {
+                question: "Quelle forme interrogative est incorrecte ?",
+                options: [
+                    { text: "Quand part-il ?", correct: false },
+                    { text: "Quand il part ?", correct: true },
+                    { text: "Il part quand ?", correct: false },
+                    { text: "À quelle heure part-il", correct: false }
+                ]
+            },
+            {
+                question: "Quel pronom interrogatif convient ? \"_______ préférez-vous, le thé ou le café ?\"",
+                options: [
+                    { text: "Que", correct: false },
+                    { text: "Quel", correct: false },
+                    { text: "Lequel", correct: true },
+                    { text: "Qu'est-ce que", correct: false }
+                ]
+            },
+            {
+                question: "\"Je n'ai _______ compris.\"",
+                options: [
+                    { text: "pas", correct: true },
+                    { text: "rien", correct: false },
+                    { text: "jamais", correct: false },
+                    { text: "plus", correct: false }
+                ]
+            },
+            {
+                question: "Quelle est la préposition adéquate \"Il a renoncé _______ participer.\"",
+                options: [
+                    { text: "par", correct: false },
+                    { text: "à", correct: true },
+                    { text: "de", correct: false },
+                    { text: "pour", correct: false }
+                ]
+            },
+            {
+                question: "\"L'entreprise _______ je travaille est en crise.\"",
+                options: [
+                    { text: "où", correct: false },
+                    { text: "pour laquelle", correct: true },
+                    { text: "dont", correct: false },
+                    { text: "laquelle", correct: false }
+                ]
+            },
+            {
+                question: "\"Elle est partie _______ États-Unis.\"",
+                options: [
+                    { text: "aux", correct: true },
+                    { text: "en", correct: false },
+                    { text: "à les", correct: false },
+                    { text: "des", correct: false }
+                ]
+            },
+            {
+                question: "\"_______ est rare qu'il soit en retard.\"",
+                options: [
+                    { text: "Cela", correct: false },
+                    { text: "Il", correct: true },
+                    { text: "Ce", correct: false },
+                    { text: "On", correct: false }
+                ]
+            },
+            {
+                question: "\"Si tu avais prévenu, nous _______ plus tôt.\"",
+                options: [
+                    { text: "serions venus", correct: true },
+                    { text: "sommes venus", correct: false },
+                    { text: "serons venus", correct: false },
+                    { text: "venions", correct: false }
+                ]
+            },
+            {
+                question: "Dans la phrase « Prendre le train est plus écologique », le mot « train a pour fonction :",
+                options: [
+                    { text: "Complément circonstanciel moyen", correct: false },
+                    { text: "Complément d'objet direct", correct: true },
+                    { text: "Sujet", correct: false },
+                    { text: "Attribut du sujet", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez l'accord correct du verbe pronominal : « Elles se sont _______ la question pendant des heures. »",
+                options: [
+                    { text: "poser", correct: false },
+                    { text: "posées", correct: false },
+                    { text: "posé", correct: true },
+                    { text: "posée", correct: false }
+                ]
+            },
+            {
+                question: "Complétez la phrase avec le mode verbal correct : « Bien qu'il _______ malade, il est venu travailler. »",
+                options: [
+                    { text: "est", correct: false },
+                    { text: "était", correct: false },
+                    { text: "soit", correct: true },
+                    { text: "serait", correct: false }
+                ]
+            },
+            {
+                question: "Choisissez la forme correcte du participe présent/adjectif verbal : « Une personne _______ des ordres ne peut être respectée. »",
+                options: [
+                    { text: "provocante", correct: false },
+                    { text: "provoquant", correct: true },
+                    { text: "provocant", correct: false },
+                    { text: "provoquante", correct: false }
+                ]
+            },
+            {
+                question: "Complétez avec le gérondif ou le participe présent : « C'est _______ qu'on devient forgeron. »",
+                options: [
+                    { text: "forger", correct: false },
+                    { text: "forgeant", correct: false },
+                    { text: "en forgeant", correct: true },
+                    { text: "forgé", correct: false }
+                ]
+            },
+            {
+                question: "Les trois heures que ce travail m'a _______ ont été éprouvantes. »",
+                options: [
+                    { text: "coûter", correct: false },
+                    { text: "coûtée", correct: false },
+                    { text: "coûté", correct: false },
+                    { text: "coûtées", correct: true }
+                ]
+            },
+            {
+                question: "Subjonctif ou indicatif après une locution conjonctive ? « Il viendra à moins qu'il ne _______ empêché. »",
+                options: [
+                    { text: "soit", correct: true },
+                    { text: "est", correct: false },
+                    { text: "sera", correct: false },
+                    { text: "serait", correct: false }
+                ]
+            }
+        ];
+
+        // Initialisation du quiz
+        document.addEventListener('DOMContentLoaded', function() {
+            const quizContainer = document.getElementById('quiz-container');
+            
+            // Créer les questions
+            quizData.forEach((questionData, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.id = `question-${index}`;
+                
+                const questionTitle = document.createElement('h3');
+                questionTitle.textContent = `${index + 1}. ${questionData.question}`;
+                questionElement.appendChild(questionTitle);
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options';
+                
+                questionData.options.forEach((option, optionIndex) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.id = `q${index}-option${optionIndex}`;
+                    input.name = `question-${index}`;
+                    input.value = optionIndex;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `q${index}-option${optionIndex}`;
+                    label.textContent = option.text;
+                    
+                    optionElement.appendChild(input);
+                    optionElement.appendChild(label);
+                    
+                    if (option.correct) {
+                        input.dataset.correct = 'true';
+                    }
+                    
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                questionElement.appendChild(optionsContainer);
+                quizContainer.appendChild(questionElement);
+            });
+            
+            // Gestionnaire pour le bouton Valider
+            document.getElementById('validate-btn').addEventListener('click', validateQuiz);
+            
+            // Gestionnaire pour le bouton Réinitialiser
+            document.getElementById('reset-btn').addEventListener('click', resetQuiz);
+            
+            // Gestionnaire pour le bouton Afficher les réponses
+            document.getElementById('show-answers-btn').addEventListener('click', showAnswers);
+        });
+        
+        // Fonction pour valider le quiz
+        function validateQuiz() {
+            let score = 0;
+            const totalQuestions = quizData.length;
+            
+            quizData.forEach((questionData, index) => {
+                const questionElement = document.getElementById(`question-${index}`);
+                const selectedOption = questionElement.querySelector('input[type="radio"]:checked');
+                
+                if (selectedOption && selectedOption.dataset.correct === 'true') {
+                    score++;
+                    questionElement.classList.add('correct');
+                    questionElement.classList.remove('incorrect');
+                } else {
+                    questionElement.classList.add('incorrect');
+                    questionElement.classList.remove('correct');
+                }
+            });
+            
+            // Afficher le score
+            const scoreElement = document.getElementById('score');
+            scoreElement.textContent = `Score: ${score}/${totalQuestions}`;
+            scoreElement.className = score === totalQuestions ? 'correct' : 'incorrect';
+        }
+        
+        // Fonction pour réinitialiser le quiz
+        function resetQuiz() {
+            // Réinitialiser toutes les sélections
+            const allInputs = document.querySelectorAll('input[type="radio"]');
+            allInputs.forEach(input => {
+                input.checked = false;
+            });
+            
+            // Réinitialiser les classes de style
+            const allQuestions = document.querySelectorAll('.question');
+            allQuestions.forEach(question => {
+                question.classList.remove('correct', 'incorrect');
+            });
+            
+            // Réinitialiser le score
+            document.getElementById('score').textContent = '';
+            document.getElementById('score').className = '';
+            
+            // Masquer les réponses si elles étaient affichées
+            document.body.classList.remove('show-answers');
+        }
+        
+        // Fonction pour afficher les réponses
+        function showAnswers() {
+            document.body.classList.add('show-answers');
+            
+            quizData.forEach((questionData, index) => {
+                const questionElement = document.getElementById(`question-${index}`);
+                const options = questionElement.querySelectorAll('input[type="radio"]');
+                
+                options.forEach(option => {
+                    const label = option.nextElementSibling;
+                    
+                    if (option.dataset.correct === 'true') {
+                        label.classList.add('correct-option');
+                    } else {
+                        label.classList.remove('correct-option');
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
